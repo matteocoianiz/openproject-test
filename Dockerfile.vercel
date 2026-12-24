@@ -1,25 +1,26 @@
 FROM ruby:4.0.10-slim-trixie AS runtime-base
 
-ARG NODE_VERSION="24.22.1"
-ARG NPM_VERSION="11.19.0"
+# Buildah, which Vercel builds with, keeps quotes around ARG values.
+ARG NODE_VERSION=24.22.1
+ARG NPM_VERSION=11.19.0
 ARG BIM_SUPPORT=false
 
 ENV USE_JEMALLOC=true
 ENV DEBIAN_FRONTEND=noninteractive
 ENV BUNDLE_JOBS=2
 ENV BUNDLE_RETRY=3
-ENV BUNDLE_WITHOUT="development:test"
+ENV BUNDLE_WITHOUT=development:test
 
 ENV DOCKER=1
 ENV APP_USER=app
 ENV APP_PATH=/app
 ENV APP_DATA_PATH=/var/openproject/assets
-ENV BUNDLE_PATH="$APP_PATH/vendor/bundle"
-ENV BUNDLE_APP_CONFIG="$APP_PATH/.bundle"
-ENV PGVERSION="18"
-ENV PGVERSION_CHOICES="18"
-ENV PGBIN="/usr/lib/postgresql/$PGVERSION/bin"
-ENV PATH="$PGBIN:$PATH"
+ENV BUNDLE_PATH=$APP_PATH/vendor/bundle
+ENV BUNDLE_APP_CONFIG=$APP_PATH/.bundle
+ENV PGVERSION=18
+ENV PGVERSION_CHOICES=18
+ENV PGBIN=/usr/lib/postgresql/$PGVERSION/bin
+ENV PATH=$PGBIN:$PATH
 
 ENV RAILS_ENV=production
 ENV RAILS_LOG_TO_STDOUT=1
@@ -60,11 +61,11 @@ RUN bash docker/prod/setup/prune-slim-runtime.sh
 
 FROM runtime-base
 
-COPY --chown=$APP_USER:$APP_USER --from=build $APP_PATH $APP_PATH
+COPY --chown=app:app --from=build /app /app
 RUN bash docker/prod/setup/postinstall-common.sh && \
   cp config/database.production.yml config/database.yml && \
   chown $APP_USER:$APP_USER $APP_PATH config/database.yml
 
-USER $APP_USER
+USER app
 EXPOSE 80
-CMD ["bash", "docker/vercel/start.sh"]
+CMD ["bash", "/app/docker/vercel/start.sh"]
