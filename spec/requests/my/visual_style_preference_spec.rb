@@ -47,6 +47,24 @@ RSpec.describe "Visual style preference", :skip_csrf, type: :rails_request do
     )
   end
 
+  it "starts with the original design, switches to Garden party and back" do
+    get "/my/interface"
+
+    expect(page).to have_select("pref[visual_style]", selected: "OpenProject default")
+    expect(page).to have_no_css("body[data-visual-style]")
+
+    patch "/my/settings", params: { pref: { visual_style: "garden" } }
+    get "/my/interface"
+
+    expect(page).to have_select("pref[visual_style]", selected: "Garden party")
+    expect(page).to have_css("body[data-visual-style='garden']")
+
+    patch "/my/settings", params: { pref: { visual_style: "default" } }
+    get "/my/interface"
+
+    expect(page).to have_no_css("body[data-visual-style]")
+  end
+
   it "rejects an unknown style" do
     patch "/my/settings", params: { pref: { visual_style: "unknown" } }
 
