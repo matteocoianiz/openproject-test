@@ -46,7 +46,11 @@ See COPYRIGHT and LICENSE files for more details.
     scope: :pref,
     url: { action: "update_settings" },
     method: :patch,
-    data: { turbo: false, controller: "my--look-and-feel" }
+    data: {
+      turbo: false,
+      controller: "my--look-and-feel",
+      my__look_and_feel_style_color_modes_value: UserPreference::VISUAL_STYLE_COLOR_MODES.compact.to_json
+    }
   ) do |form|
     render(My::LookAndFeelForm.new(form))
   end

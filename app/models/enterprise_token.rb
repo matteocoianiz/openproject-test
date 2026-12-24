@@ -54,7 +54,8 @@ class EnterpriseToken < ApplicationRecord
     end
 
     def allows_to?(feature)
-      active_tokens.any? { |token| Authorization::EnterpriseService.new(token).call(feature).result }
+      self_supported_features.include?(feature.to_s.to_sym) ||
+        active_tokens.any? { |token| Authorization::EnterpriseService.new(token).call(feature).result }
     end
 
     def active?
@@ -66,11 +67,15 @@ class EnterpriseToken < ApplicationRecord
     end
 
     def available_features
-      active_tokens.map(&:available_features).inject(Set.new, :|)
+      active_tokens.map(&:available_features).inject(self_supported_features, :|)
     end
 
     def non_trialling_features
-      active_non_trial_tokens.map(&:available_features).inject(Set.new, :|)
+      active_non_trial_tokens.map(&:available_features).inject(self_supported_features, :|)
+    end
+
+    def self_supported_features
+      Setting.self_supported_features.to_set(&:to_sym)
     end
 
     def trialling_features

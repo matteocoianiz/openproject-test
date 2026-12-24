@@ -200,6 +200,11 @@ Redmine::MenuManager.map :account_menu do |menu|
             { controller: "/my", action: "account" },
             icon: :gear,
             if: ->(_) { User.current.logged? }
+  menu.push :look_and_feel,
+            { controller: "/my", action: "interface" },
+            caption: :"activerecord.attributes.user_preference.header_look_and_feel",
+            icon: :paintbrush,
+            if: ->(_) { User.current.logged? }
   menu.push :administration,
             { controller: "/admin", action: "index" },
             icon: :sliders,

@@ -386,6 +386,7 @@ For reference, here is an overview of the latest stable version's environment va
 | `OPENPROJECT_SEED__DESIGN` | `nil` | Seed enterprise-edition theme colors and logos through ENV. Set only_when_empty to apply only when no CustomStyle exists. |
 | `OPENPROJECT_SEED__ENTERPRISE__TOKEN` | `nil` | Seed enterprise-edition token through ENV |
 | `OPENPROJECT_SEED__LDAP` | `nil` | Provide an LDAP connection and sync settings through ENV |
+| `OPENPROJECT_SELF__SUPPORTED__FEATURES` | `[]` | Add-ons to activate without an Enterprise token and without vendor support |
 | `OPENPROJECT_SELF__REGISTRATION` | `2` | Self-registration |
 | `OPENPROJECT_SENDMAIL__ARGUMENTS` | `"-i"` | Arguments to call sendmail with in case it is configured as outgoing email setup |
 | `OPENPROJECT_SENDMAIL__LOCATION` | `"/usr/sbin/sendmail"` | Location of sendmail to call if it is configured as outgoing email setup |

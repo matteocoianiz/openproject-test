@@ -12,7 +12,7 @@ Under the **Interface** section of your account settings, you can adjust the col
 
 ## Look and feel
 
-In the **Look and feel** section under **Interface** in your account settings (accessible via the left-hand menu), you can select your preferred display color mode and adjust the order in which comments appear in the **Activity list** for work packages.
+In the **Look and feel** section under **Interface** in your account settings (accessible via the left-hand menu, or directly by clicking your avatar and selecting **Look and feel**), you can select your preferred display color mode and adjust the order in which comments appear in the **Activity list** for work packages.
 
 You can also **disable keyboard shortcuts**. This is useful if you rely on a screen reader or want to avoid triggering actions accidentally.
 
@@ -31,7 +31,7 @@ In the **Visual style** dropdown menu, you can give OpenProject a more colorful 
 - **Garden party**: a light style in pink, green, and orange.
 - **Aquarium**: a dark style in teal, coral, and yellow.
 
-A visual style replaces your color mode and any custom theme colors of your instance. Your color mode is kept and applies again once you return to **OpenProject default**. If you activate **Increase contrast**, the colors of the style are turned off in favor of the high contrast mode.
+A visual style replaces your color mode and any custom theme colors of your instance. The **Color mode** setting is therefore hidden while a style is active. Your color mode is kept and applies again once you return to **OpenProject default**. If you activate **Increase contrast**, the colors of the style are turned off in favor of the high contrast mode, and a warning is shown next to the setting.
 
 For all styles except the default, you can also choose whether to:
 

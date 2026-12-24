@@ -522,7 +522,8 @@ en:
         time_format: "Time format"
         time_zone: "Time zone"
         visual_style: "Visual style"
-        visual_style_caption: "Jelly and Garden party are light, Aquarium is dark. They replace the color mode and any custom theme colors. Increasing the contrast turns their colors off."
+        visual_style_caption: "Jelly and Garden party are light, Aquarium is dark. They replace the color mode and any custom theme colors."
+        visual_style_contrast_warning: "Increased contrast turns off the colors of your visual style. Deactivate it to see them."
         visual_styles:
           aquarium: "Aquarium"
           default: "OpenProject default"

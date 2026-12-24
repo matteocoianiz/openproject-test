@@ -65,6 +65,13 @@ RSpec.describe "Visual style preference", :skip_csrf, type: :rails_request do
     expect(page).to have_no_css("body[data-visual-style]")
   end
 
+  it "links to the setting from the user menu" do
+    get "/my/account"
+
+    expect(page).to have_css("#op-app-header--user-menu-list a[href$='/my/interface']",
+                             text: "Look and feel", visible: :all)
+  end
+
   it "rejects an unknown style" do
     patch "/my/settings", params: { pref: { visual_style: "unknown" } }
 
