@@ -74,6 +74,30 @@ RSpec.describe EnterpriseToken do
     end
   end
 
+  describe "self supported features" do
+    context "with a feature listed in the configuration",
+            with_settings: { self_supported_features: %w[board_view] } do
+      it "allows only that feature without activating a token", :aggregate_failures do
+        expect(described_class).to be_allows_to(:board_view)
+        expect(described_class).to be_allows_to("board_view")
+        expect(described_class).not_to be_allows_to(:team_planner_view)
+        expect(described_class).not_to be_active
+        expect(described_class.available_features).to contain_exactly(:board_view)
+        expect(described_class).not_to be_trialling(:board_view)
+      end
+
+      it "keeps the features of an active token", :aggregate_failures, with_ee: %i[team_planner_view] do
+        expect(described_class).to be_allows_to(:board_view)
+        expect(described_class).to be_allows_to(:team_planner_view)
+        expect(described_class.available_features).to contain_exactly(:board_view, :team_planner_view)
+      end
+    end
+
+    it "allows nothing by default" do
+      expect(described_class).not_to be_allows_to(:board_view)
+    end
+  end
+
   describe ".hide_banners?" do
     context "when ee_hide_banners is true",
             with_config: { ee_hide_banners: true } do

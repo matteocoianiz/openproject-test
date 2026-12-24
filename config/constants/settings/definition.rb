@@ -1250,6 +1250,12 @@ module Settings
         default: 2,
         format: :integer
       },
+      self_supported_features: {
+        description: "Add-ons to activate without an Enterprise token and without vendor support",
+        format: :array,
+        default: [],
+        writable: false
+      },
       sendmail_arguments: {
         description: "Arguments to call sendmail with in case it is configured as outgoing email setup",
         format: :string,
