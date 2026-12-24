@@ -475,6 +475,49 @@ RSpec.describe UserPreference do
     end
   end
 
+  describe "#visual_style" do
+    it "defaults to the regular style, which keeps the theme" do
+      expect(subject.visual_style).to eq("default")
+      expect(subject).not_to be_custom_visual_style
+      expect(subject.displayed_theme).to eq("light")
+    end
+
+    it "offers exactly the styles the schema accepts" do
+      schema = JSON.parse(Rails.root.join("config/schemas/user_preferences.schema.json").read)
+      accepted = schema.dig("definitions", "UserPreferences", "properties", "visual_style", "enum")
+
+      expect(described_class::VISUAL_STYLE_COLOR_MODES.keys).to match_array(accepted)
+    end
+
+    context "with a dark style and a light theme" do
+      let(:preferences) { { "visual_style" => "aquarium", "theme" => "light" } }
+
+      it "displays the color mode of the style and keeps the stored theme" do
+        expect(subject.theme).to eq("light")
+        expect(subject.displayed_theme).to eq("dark")
+        expect(subject).to be_a_dark_theme
+        expect(subject).to be_a_dark_color_mode
+      end
+    end
+
+    context "with a light style, the system theme and forced light contrast" do
+      let(:preferences) do
+        { "visual_style" => "jelly", "theme" => "sync_with_os", "force_light_theme_contrast" => true }
+      end
+
+      it "keeps the high contrast" do
+        expect(subject).not_to be_a_sync_with_os_theme
+        expect(subject).to be_a_light_high_contrast_theme
+      end
+    end
+  end
+
+  describe "#page_animations" do
+    it "is enabled by default" do
+      expect(subject).to be_page_animations
+    end
+  end
+
   describe "#avatar_color=" do
     it "normalizes a long hex form to uppercase" do
       subject.avatar_color = "#aabbcc"
@@ -505,5 +548,13 @@ RSpec.describe UserPreference do
     it_behaves_like "accepts real and false booleans",
                     :force_dark_theme_contrast=,
                     :force_dark_theme_contrast?
+
+    it_behaves_like "accepts real and false booleans",
+                    :page_animations=,
+                    :page_animations?
+
+    it_behaves_like "accepts real and false booleans",
+                    :interface_sounds=,
+                    :interface_sounds?
   end
 end

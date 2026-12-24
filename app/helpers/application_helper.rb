@@ -280,6 +280,12 @@ module ApplicationHelper
     ]
   end
 
+  def visual_style_options_for_select
+    UserPreference::VISUAL_STYLE_COLOR_MODES.keys.map do |style|
+      [I18n.t("activerecord.attributes.user_preference.visual_styles.#{style}"), style]
+    end
+  end
+
   def comment_sort_order_options
     [[I18n.t("activities.work_packages.activity_tab.label_sort_asc"), "asc"],
      [I18n.t("activities.work_packages.activity_tab.label_sort_desc"), "desc"]]
@@ -337,7 +343,7 @@ module ApplicationHelper
 
   def user_theme_data_attributes
     pref = User.current.pref
-    theme = pref.theme
+    theme = pref.displayed_theme
 
     theme_options = {
       auto_theme_switcher_theme_value: theme,
@@ -353,12 +359,22 @@ module ApplicationHelper
       theme_options.merge!(explicit_theme_data_attributes(pref))
     end
 
-    theme_options
+    theme_options.merge(visual_style_data_attributes(pref))
+  end
+
+  def visual_style_data_attributes(pref)
+    return {} unless pref.custom_visual_style?
+
+    {
+      visual_style: pref.visual_style,
+      page_animations: pref.page_animations?,
+      interface_sounds: pref.interface_sounds? || false
+    }
   end
 
   def explicit_theme_data_attributes(pref)
-    theme = pref.theme
-    high_contrast = pref.increase_theme_contrast?
+    theme = pref.displayed_theme
+    high_contrast = pref.displayed_high_contrast?
 
     {
       color_mode: theme,
