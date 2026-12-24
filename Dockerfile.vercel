@@ -1,0 +1,70 @@
+FROM ruby:4.0.10-slim-trixie AS runtime-base
+
+ARG NODE_VERSION="24.22.1"
+ARG NPM_VERSION="11.19.0"
+ARG BIM_SUPPORT=false
+
+ENV USE_JEMALLOC=true
+ENV DEBIAN_FRONTEND=noninteractive
+ENV BUNDLE_JOBS=2
+ENV BUNDLE_RETRY=3
+ENV BUNDLE_WITHOUT="development:test"
+
+ENV DOCKER=1
+ENV APP_USER=app
+ENV APP_PATH=/app
+ENV APP_DATA_PATH=/var/openproject/assets
+ENV BUNDLE_PATH="$APP_PATH/vendor/bundle"
+ENV BUNDLE_APP_CONFIG="$APP_PATH/.bundle"
+ENV PGVERSION="18"
+ENV PGVERSION_CHOICES="18"
+ENV PGBIN="/usr/lib/postgresql/$PGVERSION/bin"
+ENV PATH="$PGBIN:$PATH"
+
+ENV RAILS_ENV=production
+ENV RAILS_LOG_TO_STDOUT=1
+ENV RAILS_SERVE_STATIC_FILES=1
+
+ENV OPENPROJECT_EDITION=standard
+ENV OPENPROJECT_INSTALLATION__TYPE=docker
+ENV OPENPROJECT_ATTACHMENTS__STORAGE__PATH=$APP_DATA_PATH/files
+ENV OPENPROJECT_RAILS__CACHE__STORE=file_store
+ENV OPENPROJECT_ANGULAR_UGLIFY=true
+ENV OPENPROJECT_WEB_WORKERS=0
+ENV OPENPROJECT_WEB_MIN__THREADS=2
+ENV OPENPROJECT_WEB_MAX__THREADS=5
+
+RUN useradd -d /home/$APP_USER -m $APP_USER && \
+  mkdir -p $APP_PATH $APP_DATA_PATH && \
+  chown -R $APP_USER:$APP_USER $APP_PATH $APP_DATA_PATH
+
+WORKDIR $APP_PATH
+
+RUN gem install bundler --no-document
+
+COPY docker/prod/setup/preinstall-common.sh /tmp-setup/
+RUN bash /tmp-setup/preinstall-common.sh
+
+FROM runtime-base AS build
+
+COPY docker/prod/setup/preinstall-build.sh /tmp-setup/
+RUN bash /tmp-setup/preinstall-build.sh
+
+COPY . .
+RUN bash docker/prod/setup/bundle-install.sh
+# With source maps, the Angular build exceeds the 8 GB of Vercel's standard build machine.
+RUN sed -i 's/ --source-map"/"/; s/--max_old_space_size=4096/--max_old_space_size=3072/' frontend/package.json && \
+  bash docker/prod/setup/precompile-assets.sh
+RUN SECRET_KEY_BASE="$(openssl rand -hex 64)" bash docker/prod/setup/dump-schema.sh
+RUN bash docker/prod/setup/prune-slim-runtime.sh
+
+FROM runtime-base
+
+COPY --chown=$APP_USER:$APP_USER --from=build $APP_PATH $APP_PATH
+RUN bash docker/prod/setup/postinstall-common.sh && \
+  cp config/database.production.yml config/database.yml && \
+  chown $APP_USER:$APP_USER $APP_PATH config/database.yml
+
+USER $APP_USER
+EXPOSE 80
+CMD ["bash", "docker/vercel/start.sh"]
