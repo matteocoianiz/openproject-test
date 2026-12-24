@@ -73,7 +73,7 @@ module PwaHelper
       safe_join(sync_with_os_theme_color_tags(force_light_contrast: pref.force_light_theme_contrast?), "\n")
     else
       theme_color_tag(header_bg_color(color_mode: pref.dark_color_mode? ? :dark : :light,
-                                      high_contrast: pref.increase_theme_contrast?))
+                                      high_contrast: pref.displayed_high_contrast?))
     end
   end
 

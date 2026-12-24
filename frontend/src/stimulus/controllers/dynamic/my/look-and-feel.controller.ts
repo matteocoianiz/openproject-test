@@ -28,8 +28,10 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class LookAndFeelController extends Controller {
-  static targets = ['themeSelect', 'autoThemeContrast', 'singleThemeContrast'];
+  static targets = ['visualStyleSelect', 'visualStyleOptions', 'themeSelect', 'autoThemeContrast', 'singleThemeContrast'];
 
+  declare visualStyleSelectTarget:HTMLSelectElement;
+  declare visualStyleOptionsTarget:HTMLElement;
   declare themeSelectTarget:HTMLSelectElement;
   declare autoThemeContrastTarget:HTMLElement;
   declare singleThemeContrastTarget:HTMLElement;
@@ -37,7 +39,16 @@ export default class LookAndFeelController extends Controller {
   private syncWithOsValue = 'sync_with_os';
 
   connect() {
+    this.updateVisualStyleOptions();
     this.toggleOptionGroups();
+  }
+
+  updateVisualStyleOptions() {
+    const isDefault = this.visualStyleSelectTarget.value === 'default';
+
+    this.toggleElementVisibility(this.visualStyleOptionsTarget, !isDefault);
+    // Disabled fields are not submitted, so the stored color mode is back once the style is reset.
+    this.themeSelectTarget.disabled = !isDefault;
   }
 
   updateContrastOptions() {

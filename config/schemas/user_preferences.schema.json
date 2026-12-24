@@ -29,6 +29,16 @@
                   "type": "string",
                   "enum": ["light", "dark", "sync_with_os"]
                 },
+                "visual_style": {
+                  "type": "string",
+                  "enum": ["default", "jelly", "garden", "aquarium"]
+                },
+                "page_animations": {
+                  "type": "boolean"
+                },
+                "interface_sounds": {
+                  "type": "boolean"
+                },
                 "increase_theme_contrast": {
                   "type": "boolean"
                 },

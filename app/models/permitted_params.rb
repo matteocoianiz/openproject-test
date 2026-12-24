@@ -249,6 +249,9 @@ class PermittedParams
   def pref
     params.fetch(:pref, {}).permit(:time_zone,
                                    :theme,
+                                   :visual_style,
+                                   :page_animations,
+                                   :interface_sounds,
                                    :increase_theme_contrast,
                                    :force_light_theme_contrast,
                                    :force_dark_theme_contrast,

@@ -22,6 +22,22 @@ Click **Update look and feel** to save your changes.
 
 !["Look and feel" section under Interface settings in OpenProject account settings](openproject_account_settings_interface_look_and_feel.png)
 
+### Choose a visual style
+
+In the **Visual style** dropdown menu, you can give OpenProject a more colorful and rounded look. The following styles are available:
+
+- **OpenProject default**: the regular design, which follows your color mode.
+- **Jelly**: a light style in yellow, blue, and pink.
+- **Garden party**: a light style in pink, green, and orange.
+- **Aquarium**: a dark style in teal, coral, and yellow.
+
+A visual style replaces your color mode and any custom theme colors of your instance. Your color mode is kept and applies again once you return to **OpenProject default**. If you activate **Increase contrast**, the colors of the style are turned off in favor of the high contrast mode.
+
+For all styles except the default, you can also choose whether to:
+
+- **Animate page changes** when switching between main sections. This is enabled by default, but never plays if your operating system is set to reduce motion.
+- **Play sounds** when you navigate, press buttons, drop items, or save. This is disabled by default.
+
 ### Select the high contrast color mode
 
 In the **Color mode** dropdown menu, you can select your preferred color mode. The default setting is **Light mode**. You can increase the contrast by activating the **Increase contrast** setting, which significantly increases the contrast and overrides the color theme of your OpenProject instance.

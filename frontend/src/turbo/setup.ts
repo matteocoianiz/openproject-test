@@ -41,6 +41,8 @@ import { debugLog, whenDebugging } from 'core-app/shared/helpers/debug_output';
 import { getTurboEvents } from './utils';
 import { StreamActions } from '@hotwired/turbo';
 import { addTurboAngularWrapper } from 'core-turbo/turbo-angular-wrapper';
+import { addPageTransitions } from 'core-app/core/setup/globals/visual-style/page-transition';
+import { addInterfaceSounds } from 'core-app/core/setup/globals/visual-style/interface-sounds';
 import { registerPragmaticDndMorphAttributePreservation } from './pragmatic-dnd-morph-attributes';
 
 Turbo.session.drive = true;
@@ -77,6 +79,8 @@ registerLiveRegionStreamAction();
 registerInputCaptionStreamAction();
 registerDispatchEventStreamAction();
 addTurboAngularWrapper();
+addPageTransitions();
+addInterfaceSounds();
 
 StreamActions.reloadPage = function reloadPage() {
   window.location.reload();

@@ -33,6 +33,30 @@ class My::LookAndFeelForm < ApplicationForm
   form do |f|
     f.fieldset_group(title: helpers.t("activerecord.attributes.user_preference.header_look_and_feel")) do |fg|
       fg.select_list(
+        name: :visual_style,
+        label: attribute_name(:visual_style),
+        caption: attribute_name(:visual_style_caption),
+        required: true,
+        include_blank: false,
+        input_width: :medium,
+        data: {
+          my__look_and_feel_target: "visualStyleSelect",
+          action: "my--look-and-feel#updateVisualStyleOptions"
+        }
+      ) do |select|
+        visual_style_options_for_select.each { |(label, value)| select.option(value:, label:) }
+      end
+
+      fg.check_box_group(data: { my__look_and_feel_target: "visualStyleOptions" }) do |group|
+        group.check_box name: :page_animations,
+                        label: attribute_name(:page_animations),
+                        caption: attribute_name(:page_animations_caption)
+        group.check_box name: :interface_sounds,
+                        label: attribute_name(:interface_sounds),
+                        caption: attribute_name(:interface_sounds_caption)
+      end
+
+      fg.select_list(
         name: :theme,
         label: attribute_name(:theme),
         caption: attribute_name(:mode_guideline),

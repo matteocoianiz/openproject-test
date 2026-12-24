@@ -40,6 +40,14 @@ class UserPreference < ApplicationRecord
   COLOR_MODES = %i[light dark].freeze
   THEMES = (COLOR_MODES + %i[sync_with_os]).freeze
 
+  # Styles come with a palette designed for exactly one color mode. The default style follows the theme.
+  VISUAL_STYLE_COLOR_MODES = {
+    "default" => nil,
+    "jelly" => "light",
+    "garden" => "light",
+    "aquarium" => "dark"
+  }.freeze
+
   ##
   # Retrieve keys from settings, and allow accessing
   # as boolean with ? suffix
@@ -145,6 +153,39 @@ class UserPreference < ApplicationRecord
     super.presence || Setting.user_default_theme
   end
 
+  def visual_style
+    super.presence || "default"
+  end
+
+  def custom_visual_style?
+    visual_style != "default"
+  end
+
+  def page_animations?
+    settings.fetch(:page_animations, true)
+  end
+  alias :page_animations :page_animations?
+
+  def page_animations=(value)
+    settings[:page_animations] = to_boolean(value)
+  end
+
+  def interface_sounds=(value)
+    settings[:interface_sounds] = to_boolean(value)
+  end
+
+  def displayed_theme
+    VISUAL_STYLE_COLOR_MODES[visual_style] || theme
+  end
+
+  def displayed_high_contrast?
+    if theme == "sync_with_os" && custom_visual_style?
+      public_send(:"force_#{displayed_theme}_theme_contrast?")
+    else
+      increase_theme_contrast?
+    end
+  end
+
   def increase_theme_contrast=(value)
     settings[:increase_theme_contrast] = to_boolean(value)
   end
@@ -158,19 +199,19 @@ class UserPreference < ApplicationRecord
   end
 
   COLOR_MODES.each do |color_mode|
-    define_method("#{color_mode}_color_mode?") { theme.split("_", 2)[0] == color_mode.to_s }
+    define_method("#{color_mode}_color_mode?") { displayed_theme.split("_", 2)[0] == color_mode.to_s }
   end
 
   THEMES.each do |theme_name|
-    define_method("#{theme_name}_theme?") { theme == theme_name.to_s }
+    define_method("#{theme_name}_theme?") { displayed_theme == theme_name.to_s }
   end
 
   def light_high_contrast_theme?
-    light_theme? && increase_theme_contrast?
+    light_theme? && displayed_high_contrast?
   end
 
   def dark_high_contrast_theme?
-    dark_theme? && increase_theme_contrast?
+    dark_theme? && displayed_high_contrast?
   end
 
   def time_zone
