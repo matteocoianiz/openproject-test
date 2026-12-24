@@ -74,16 +74,39 @@ class My::LookAndFeelForm < ApplicationForm
       fg.check_box_group(data: { my__look_and_feel_target: "autoThemeContrast" }) do |group|
         group.check_box name: :force_light_theme_contrast,
                         label: attribute_name(:force_light_theme_contrast),
-                        caption: attribute_name(:force_light_theme_contrast_caption)
+                        caption: attribute_name(:force_light_theme_contrast_caption),
+                        data: {
+                          my__look_and_feel_target: "forceLightContrast",
+                          action: "my--look-and-feel#updateContrastWarning"
+                        }
         group.check_box name: :force_dark_theme_contrast,
                         label: attribute_name(:force_dark_theme_contrast),
-                        caption: attribute_name(:force_dark_theme_contrast_caption)
+                        caption: attribute_name(:force_dark_theme_contrast_caption),
+                        data: {
+                          my__look_and_feel_target: "forceDarkContrast",
+                          action: "my--look-and-feel#updateContrastWarning"
+                        }
       end
 
       fg.check_box_group(data: { my__look_and_feel_target: "singleThemeContrast" }) do |group|
         group.check_box name: :increase_theme_contrast,
                         label: attribute_name(:increase_contrast),
-                        caption: attribute_name(:increase_contrast_caption)
+                        caption: attribute_name(:increase_contrast_caption),
+                        data: {
+                          my__look_and_feel_target: "increaseContrast",
+                          action: "my--look-and-feel#updateContrastWarning"
+                        }
+      end
+
+      fg.html_content do
+        render(
+          Primer::Alpha::Banner.new(
+            scheme: :warning,
+            icon: :alert,
+            hidden: true,
+            data: { my__look_and_feel_target: "contrastWarning" }
+          )
+        ) { attribute_name(:visual_style_contrast_warning) }
       end
 
       fg.select_list(

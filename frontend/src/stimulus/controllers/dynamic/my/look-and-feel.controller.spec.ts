@@ -32,15 +32,17 @@ import LookAndFeelController from './look-and-feel.controller';
 describe('LookAndFeelController', () => {
   let ctx:StimulusTestContext;
 
-  async function mount(selectedStyle:string) {
+  async function mount(selectedStyle:string, selectedMode = 'light') {
     ctx = await setupStimulusTest({ controllers: { 'my--look-and-feel': LookAndFeelController } });
     await ctx.mount(`
-      <form data-controller="my--look-and-feel">
+      <form data-controller="my--look-and-feel"
+            data-my--look-and-feel-style-color-modes-value='{"garden":"light","aquarium":"dark"}'>
         <label>Visual style
           <select data-my--look-and-feel-target="visualStyleSelect"
                   data-action="my--look-and-feel#updateVisualStyleOptions">
             <option value="default" ${selectedStyle === 'default' ? 'selected' : ''}>OpenProject default</option>
             <option value="garden" ${selectedStyle === 'garden' ? 'selected' : ''}>Garden party</option>
+            <option value="aquarium">Aquarium</option>
           </select>
         </label>
         <div class="FormControl-check-group-wrap">
@@ -48,17 +50,36 @@ describe('LookAndFeelController', () => {
             <label><input type="checkbox"> Play sounds</label>
           </fieldset>
         </div>
-        <label>Color mode
-          <select data-my--look-and-feel-target="themeSelect"><option value="light">Light</option></select>
-        </label>
-        <div data-view-component="true"><span data-my--look-and-feel-target="autoThemeContrast"></span></div>
-        <div data-view-component="true"><span data-my--look-and-feel-target="singleThemeContrast"></span></div>
+        <div class="FormControl">
+          <label>Color mode
+            <select data-my--look-and-feel-target="themeSelect">
+              <option value="light">Light</option>
+              <option value="sync_with_os" ${selectedMode === 'sync_with_os' ? 'selected' : ''}>Automatic</option>
+            </select>
+          </label>
+        </div>
+        <div data-view-component="true">
+          <fieldset data-my--look-and-feel-target="autoThemeContrast">
+            <label><input type="checkbox" data-my--look-and-feel-target="forceLightContrast"
+                          data-action="my--look-and-feel#updateContrastWarning"> Force light contrast</label>
+            <label><input type="checkbox" data-my--look-and-feel-target="forceDarkContrast"
+                          data-action="my--look-and-feel#updateContrastWarning"> Force dark contrast</label>
+          </fieldset>
+        </div>
+        <div data-view-component="true">
+          <fieldset data-my--look-and-feel-target="singleThemeContrast">
+            <label><input type="checkbox" data-my--look-and-feel-target="increaseContrast"
+                          data-action="my--look-and-feel#updateContrastWarning"> Increase contrast</label>
+          </fieldset>
+        </div>
+        <p data-my--look-and-feel-target="contrastWarning" hidden>Contrast warning</p>
       </form>
     `);
   }
 
   const styleSelect = () => ctx.screen.getByLabelText('Visual style');
   const colorMode = () => ctx.screen.getByLabelText('Color mode');
+  const warning = () => ctx.screen.getByText('Contrast warning');
   const sounds = () => ctx.screen.getByLabelText('Play sounds');
 
   afterEach(() => ctx?.dispose());
@@ -75,6 +96,7 @@ describe('LookAndFeelController', () => {
     await userEvent.selectOptions(styleSelect(), 'garden');
 
     expect(colorMode()).toBeDisabled();
+    expect(colorMode()).not.toBeVisible();
     expect(sounds()).toBeVisible();
   });
 
@@ -86,6 +108,33 @@ describe('LookAndFeelController', () => {
     await userEvent.selectOptions(styleSelect(), 'default');
 
     expect(colorMode()).toBeEnabled();
+    expect(colorMode()).toBeVisible();
     expect(sounds()).not.toBeVisible();
+  });
+
+  it('warns that increased contrast turns off the colors of the style', async () => {
+    await mount('default');
+    await userEvent.click(ctx.screen.getByLabelText('Increase contrast'));
+
+    expect(warning()).not.toBeVisible();
+
+    await userEvent.selectOptions(styleSelect(), 'garden');
+
+    expect(warning()).toBeVisible();
+
+    await userEvent.click(ctx.screen.getByLabelText('Increase contrast'));
+
+    expect(warning()).not.toBeVisible();
+  });
+
+  it('only considers the contrast matching the style in automatic color mode', async () => {
+    await mount('garden', 'sync_with_os');
+    await userEvent.click(ctx.screen.getByLabelText('Force dark contrast'));
+
+    expect(warning()).not.toBeVisible();
+
+    await userEvent.selectOptions(styleSelect(), 'aquarium');
+
+    expect(warning()).toBeVisible();
   });
 });
